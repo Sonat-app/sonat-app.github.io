@@ -205,8 +205,7 @@ small {display:block; font-size:15px; color:var(--muted)}
 .drawer .note {margin:0 4px 18px; font-size:15px; line-height:1.5}
 .about-beta {max-width:62ch; margin:-.6em 0 clamp(30px,3.4vw,48px)}
 .about-beta b {color:var(--ink); font-weight:550}
-.source {max-width:86ch; margin-top:22px; line-height:1.55}
-.stage-note {margin-top:clamp(8px,1.9svh,16px); font-size:clamp(13px,1.9svh,15px)}
+.source {margin-top:22px; line-height:1.55}
 
 #aide {background:var(--panel)}
 .help {display:grid; grid-template-columns:1fr 1.1fr; gap:clamp(40px,7vw,112px); align-items:start}
@@ -378,7 +377,6 @@ footer .wrap {justify-content:center; padding-block:26px; flex-wrap:wrap; gap:10
 .trace>div>* {margin-block:6px 14px; overflow-wrap:anywhere}
 .trace s {text-decoration-thickness:2px; opacity:.72}
 .trace svg {width:22px!important; height:22px!important; translate:0 4px!important; rotate:none!important; scale:1!important}
-.follow {margin:calc(-1*clamp(12px,2svh,24px)) 0 clamp(24px,3.6svh,44px); font-size:clamp(17px,1.4vw,21px)}
 @media (max-width:850px) {
   .trace {grid-column:1/-1}
   .spines li::after {top:calc(16px + var(--name)/2)}
@@ -400,6 +398,12 @@ footer .wrap {justify-content:center; padding-block:26px; flex-wrap:wrap; gap:10
 #sfx .off,#sfx[aria-pressed=false] .on {display:none}
 #sfx[aria-pressed=false] .off {display:block}
 @media (max-width:720px) {#sfx span {display:none}}
+/* Étiquette « Bêta test », cerclée des couleurs de l’onde. Elle est centrée avec le logo. */
+.beta {position:relative; display:inline-flex; align-items:center; height:28px; margin-left:15px; padding:0 12px; border:1.5px solid transparent; border-radius:20px; color:var(--ink); background:linear-gradient(var(--bg),var(--bg)) padding-box,linear-gradient(90deg,var(--wave-colors)) border-box; font-size:13px; font-weight:600; letter-spacing:-.01em; line-height:1; white-space:nowrap; text-decoration:none}
+.beta::before {content:""; position:absolute; inset:-9px -4px}
+.beta:is(:hover,:focus-visible) {color:var(--bg); background:linear-gradient(90deg,var(--wave-colors)) border-box}
+header.on-color .beta {color:inherit; background:none; border-color:currentColor}
+@media (max-width:850px) {.beta {height:24px; margin-left:9px; padding:0 9px; font-size:12px}}
 
 /* Au survol, la bande grossit, son contenu monte et l’exemple arrive
    dessous. Tout suit la même courbe. Les autres bandes se serrent : la hauteur
@@ -424,7 +428,7 @@ footer .wrap {justify-content:center; padding-block:26px; flex-wrap:wrap; gap:10
 #aide,#avis,footer {touch-action:pan-y}
 footer {position:relative}
 #grooves {position:absolute; left:0; bottom:0; width:100%; pointer-events:none}
-@media print {#grooves,#sfx,#plate {display:none!important}}
+@media print {.beta,#grooves,#sfx,#plate {display:none!important}}
 
 </style>
 </head>
@@ -439,6 +443,7 @@ footer {position:relative}
 <header>
   <div class="wrap bar">
     <a class="brand" href="#haut" aria-label="Sonat, accueil"><svg><use href="#logo"/></svg>Sonat</a>
+    <a class="beta" href="#telecharger" aria-label="Bêta test, aller au téléchargement">Bêta test</a>
     <button type="button" id="sfx" aria-pressed="true" aria-label="Sons de la page"><span>Sons</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4 5 9H2v6h3l6 5Z"/><path class="on" d="M15 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/><path class="off" d="m16 9 6 6m0-6-6 6"/></svg></button>
   </div>
 </header>
@@ -450,7 +455,6 @@ footer {position:relative}
         <h1>Sonat</h1>
         <p class="lead">Prépare tes morceaux avant de mixer</p>
         <a class="btn primary" href="#telecharger">Commencer le test <svg class="down"><use href="#arrow"/></svg></a>
-        <small class="stage-note">Version bêta, encore en test</small>
       </div>
       <div class="art" aria-hidden="true">
         <div class="disc">
@@ -520,15 +524,14 @@ footer {position:relative}
   <section id="espaces">
     <div class="wrap">
       <h2><span>Six espaces à explorer</span></h2>
-      <p class="follow">Suis le même morceau, de son arrivée à ton set.</p>
     </div>
       <ul class="spines">
         <li style="--tone:var(--new)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13l2-8h12l2 8v6H4z"/><path d="M4 13h5l1 2h4l1-2h5"/></svg><h3><button type="button" aria-expanded="true" aria-controls="trace-0">Nouveaux</button></h3><p>Analyse les morceaux qui arrivent.</p><div class="trace" id="trace-0"><div><span>01_nuit blanche [FREE DOWNLOAD].mp3</span><svg viewBox="0 0 24 24" role="img" aria-label="devient"><path d="M4 12h16m-7-7 7 7-7 7"/></svg><span>124 BPM, clé 8A, énergie 7</span></div></div></li>
-        <li style="--tone:var(--ink);--turn:10deg"><svg viewBox="0 -.25 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg><h3><button type="button" aria-expanded="false" aria-controls="trace-1">Bibliothèque</button></h3><p>Vérifie la qualité, le spectre et les tags.</p><div class="trace" id="trace-1"><div><span>Déclaré 320</span><svg viewBox="0 0 24 24" role="img" aria-label="devient"><path d="M4 12h16m-7-7 7 7-7 7"/></svg><span>Réel ~128, verdict Fake</span></div></div></li>
+        <li style="--tone:var(--ink);--turn:10deg"><svg viewBox="0 -.25 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg><h3><button type="button" aria-expanded="false" aria-controls="trace-1">Bibliothèque</button></h3><p>Vérifie la qualité, le spectre et les tags.</p><div class="trace" id="trace-1"><div><span>Déclaré 320</span><svg viewBox="0 0 24 24" role="img" aria-label="devient"><path d="M4 12h16m-7-7 7 7-7 7"/></svg><span>Réel ~128, verdict non conforme</span></div></div></li>
         <li style="--tone:var(--replace);--turn:180deg"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11a8 8 0 0 1 14-4.5L20 9M20 4v5h-5"/><path d="M20 13a8 8 0 0 1-14 4.5L4 15M4 20v-5h5"/></svg><h3><button type="button" aria-expanded="false" aria-controls="trace-2">Remplacer</button></h3><p>Liste les fichiers à retrouver en meilleure qualité.</p><div class="trace" id="trace-2"><div><span>Le MP3 rejoint la liste</span><svg viewBox="0 0 24 24" role="img" aria-label="devient"><path d="M4 12h16m-7-7 7 7-7 7"/></svg><span>tu le retrouves en WAV</span></div></div></li>
         <li style="--tone:var(--rename);--turn:-14deg"><svg viewBox="-.5 .5 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg><h3><button type="button" aria-expanded="false" aria-controls="trace-3">Renommer</button></h3><p>Nettoie les noms et les tags.</p><div class="trace" id="trace-3"><div><s>01_nuit blanche [FREE DOWNLOAD].wav</s><svg viewBox="0 0 24 24" role="img" aria-label="devient"><path d="M4 12h16m-7-7 7 7-7 7"/></svg><span>Lina Morel - Nuit blanche [124].wav</span></div></div></li>
         <li style="--tone:var(--organize);--turn:-8deg"><svg viewBox="0 1 24 24" aria-hidden="true"><path d="M3 7h6l2 2h10v10H3z"/></svg><h3><button type="button" aria-expanded="false" aria-controls="trace-4">Organiser</button></h3><p>Range les morceaux dans tes dossiers.</p><div class="trace" id="trace-4"><div><span>Téléchargements</span><svg viewBox="0 0 24 24" role="img" aria-label="devient"><path d="M4 12h16m-7-7 7 7-7 7"/></svg><span>120–139 BPM / House</span></div></div></li>
-        <li style="--tone:var(--convert)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h10v7H3zM11 13h10v7H11zM8 11v1a2 2 0 0 0 2 2h1"/></svg><h3><button type="button" aria-expanded="false" aria-controls="trace-5">Convertir</button></h3><p>Crée des copies en WAV, AIFF ou FLAC.</p><div class="trace" id="trace-5"><div><span>Lina Morel - Nuit blanche [124].wav</span><svg viewBox="0 0 24 24" role="img" aria-label="devient"><path d="M4 12h16m-7-7 7 7-7 7"/></svg><span>une copie .aiff, l’original reste</span></div></div></li>
+        <li style="--tone:var(--convert)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h10v7H3zM11 13h10v7H11zM8 11v1a2 2 0 0 0 2 2h1"/></svg><h3><button type="button" aria-expanded="false" aria-controls="trace-5">Convertir</button></h3><p>Crée des copies en WAV, AIFF ou FLAC.</p><div class="trace" id="trace-5"><div><span>Lina Morel - Nuit blanche [124].wav</span><svg viewBox="0 0 24 24" role="img" aria-label="devient"><path d="M4 12h16m-7-7 7 7-7 7"/></svg><span>une copie .flac l’original reste</span></div></div></li>
       </ul>
   </section>
 
@@ -552,7 +555,7 @@ footer {position:relative}
           <div class="drawer" id="files-windows"><div><ul></ul><small role="status"></small></div></div>
         </article>
       </div>
-      <small class="source">Pour convertir, Sonat utilise FFmpeg, un logiciel libre sous licence LGPL, déjà inclus dans l’app. Son <a class="link" id="ffmpeg-source">code source</a> (.tar.xz, 13 Mo) est à disposition, tu n’en as pas besoin pour utiliser Sonat. <span role="status"></span></small>
+      <small class="source">Pour convertir, Sonat utilise FFmpeg, logiciel libre sous licence LGPL. Son <a class="link" id="ffmpeg-source">code source</a> (.tar.xz, 13 Mo) <span role="status"></span></small>
     </div>
   </section>
 
@@ -1645,7 +1648,7 @@ spinRecord();
     size = round.width*.62;
     gap = Math.max(15,Math.sqrt(w*h/4200));
     // Les points s’effacent derrière les textes pour les laisser lisibles.
-    const quiet = [...hero.querySelectorAll('.lead,.stage-note,.now,.volume,#radio-status')].map(e => e.getBoundingClientRect())
+    const quiet = [...hero.querySelectorAll('.lead,.now,.volume,#radio-status')].map(e => e.getBoundingClientRect())
       .map(q => [q.left-box.left-14,q.top-box.top-12,q.right-box.left+14,q.bottom-box.top+12]);
     dots = [];
     for (let y=gap/2; y<h; y+=gap) for (let x=gap/2; x<w; x+=gap) {
