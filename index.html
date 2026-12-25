@@ -388,6 +388,11 @@ footer .wrap {justify-content:center; padding-block:26px; flex-wrap:wrap; gap:10
 .trio .more,.trio .key {grid-column:1/-1}
 #survey .key {margin:-10px 0 20px}
 .recap span {white-space:pre-line}
+.field label[for=who] {display:block; margin-bottom:10px; font-size:clamp(20px,1.7vw,26px); font-weight:600; letter-spacing:-.02em}
+#who {display:block; width:100%; max-width:960px; padding:0 0 12px; border:none; border-bottom:2px solid var(--on-color); border-radius:0; background:none; color:inherit; caret-color:var(--on-color); font-family:inherit; font-size:clamp(20px,1.7vw,27px); font-weight:500; line-height:1.35; outline:none}
+#who::placeholder {color:#0e0e12b8; opacity:1}
+#who:focus {box-shadow:0 2px 0 var(--on-color)}
+#survey .btn:disabled {opacity:.7; cursor:default; transform:none}
 @media (hover:hover) {.eq label:hover i {scale:1 1.05}}
 @media (max-width:720px) {
   .trio {grid-template-columns:1fr; gap:22px}
@@ -639,7 +644,7 @@ footer {position:relative}
         <details id="accord"><summary>Mon accord et mes données</summary>
           <p>Cette bêta peut contenir des défauts. Tu testes sur une copie, avec une sauvegarde vérifiée. Je note tes retours sous ton numéro de testeur pour améliorer Sonat. Aucun appel n’est enregistré sans ton accord écrit. Tu peux arrêter et demander la suppression de tes retours à tout moment.</p>
           <p>Sonat analyse hors ligne et n’envoie ni ta musique ni tes statistiques. Seul « Chercher sur Internet » transmet l’artiste et le titre à MusicBrainz.</p>
-          <p>Cette page charge le catalogue NTS et se connecte à la radio écoutée (RadioKing, Radio France ou Radio Mast). Elle retient ta dernière radio et ton réglage des sons dans ton navigateur. Tes réponses au questionnaire ne partent que si tu envoies l’e-mail.</p>
+          <p>Cette page charge le catalogue NTS et se connecte à la radio écoutée (RadioKing, Radio France ou Radio Mast). Elle retient ta dernière radio et ton réglage des sons dans ton navigateur. Tes réponses au questionnaire ne partent que si tu cliques sur « Envoyer mes réponses ». Elles passent par Web3Forms, un service qui me les transmet par e-mail et en garde une copie trois ans au maximum. Ton prénom est facultatif.</p>
         </details>
         <details><summary>Désinstaller Sonat</summary><p>Quitte Sonat et mets l’app à la corbeille. Pour effacer aussi le catalogue et les réglages, supprime <code>~/Library/Application Support/Sonat</code>. Tes morceaux sont stockés à part.</p></details>
       </div>
@@ -663,7 +668,7 @@ footer {position:relative}
           <div id="answer"></div>
           <div class="controls">
             <button id="forward" class="btn" type="button">Passer</button>
-            <a class="btn" id="draft" hidden>Envoyer par e-mail <svg class="up"><use href="#arrow"/></svg></a>
+            <button id="send" class="btn" type="button" hidden>Envoyer mes réponses</button>
             <button id="copy" class="link" type="button" hidden>Copier mes réponses</button>
             <button id="back" class="link" type="button">Retour</button>
             <button id="reset" class="link" type="button" hidden>Tout effacer</button>
@@ -786,7 +791,9 @@ $('#copy-mail').onclick = async () => {
   tipTimer = setTimeout(() => { tip.classList.remove('copied'); tip.textContent = 'Copier l’adresse'; },2200);
 };
 
-// Questionnaire en mémoire. Seul le testeur peut envoyer le brouillon.
+// Questionnaire en mémoire. Rien ne part avant le clic sur « Envoyer mes réponses ».
+// Web3Forms transmet les réponses à sonat.hello@gmail.com. Cette clé est publique, ce n’est pas un mot de passe.
+const mailKey = '7b659012-cc38-4253-a9e4-7ba2d52f2a9a';
 // Chaque question regroupe des champs. `when` : le champ n’apparaît que si la réponse le mérite.
 const spaces = ['Nouveaux','Bibliothèque','Remplacer','Renommer','Organiser','Convertir'];
 const glance = 'Juste un coup d’œil';
@@ -828,7 +835,7 @@ const questions = [
 const avis = $('#avis'), survey = $('#survey'), card = $('#card'), opener = $('.feedback');
 let answers = {};
 const forward = $('#forward');
-let index = 0, resetArmed = false, refresh = () => {};
+let index = 0, resetArmed = false, sent = false, refresh = () => {};
 const make = (tag, className, text) => {
   const node = document.createElement(tag);
   if (className) node.className = className;
@@ -1001,17 +1008,45 @@ function writing(field, box, name) {
   box.append(area,hint);
   return grow;
 }
+// Une ligne par réponse dans l’e-mail. En cas d’échec, tout reste en place.
+async function sendAnswers(name) {
+  const data = { access_key:mailKey, subject:'Retour Sonat bêta 1' + (name ? ' de ' + name : ''), from_name:'Sonat bêta' };
+  if (name) data['Prénom'] = name;
+  for (const question of questions) for (const field of question.fields)
+    if (read(field)) data[question.label + (field.label && field.label !== question.label ? ' - ' + field.label : '')] = read(field);
+  const form = new FormData();
+  for (const [key,value] of Object.entries(data)) form.append(key,value);
+  const busy = on => {
+    $('#answer').inert = $('#steps').inert = on;
+    document.querySelectorAll('.controls button').forEach(button => { button.disabled = on; });
+    $('#send').textContent = on ? 'Envoi en cours…' : 'Envoyer mes réponses';
+  };
+  busy(true);
+  $('#notice').textContent = '';
+  let done = false;
+  try {
+    const reply = await fetch('https://api.web3forms.com/submit',{ method:'POST', body:form, signal:AbortSignal.timeout(20000) });
+    done = reply.ok && (await reply.json()).success === true;
+  } catch {}
+  busy(false);
+  if (done) { answers = {}; sent = true; goTo(questions.length); sounds.play('nouveaux'); }
+  else {
+    $('#notice').textContent = 'L’envoi n’a pas été confirmé. Tes réponses sont toujours là : réessaie, ou copie-les et envoie-les à sonat.hello@gmail.com.';
+    $('#send').focus({preventScroll:true});
+  }
+}
 function showQuestion() {
+  if (index < questions.length) sent = false;
   const question = questions[index];
-  const review = !question && hasAnswers();
+  const review = !question && !sent && hasAnswers();
   const container = $('#answer');
   container.replaceChildren();
   container.className = question && question.fields.filter(field => field.kind === 'bars').length > 1 ? 'trio' : '';
-  $('#position').textContent = question ? 'Question ' + (index+1) + ' sur ' + questions.length + ', facultative' : 'Relecture';
-  $('#question').textContent = question?.title || (review ? 'On relit et c’est parti' : 'Rien à envoyer pour l’instant');
-  $('#back').hidden = !index;
-  $('#draft').hidden = $('#copy').hidden = !review;
-  $('#notice').textContent = review ? 'Ta messagerie s’ouvre avec un brouillon. Rien ne part sans toi.' : '';
+  $('#position').textContent = question ? 'Question ' + (index+1) + ' sur ' + questions.length + ', facultative' : sent ? 'Envoyé' : 'Relecture';
+  $('#question').textContent = question?.title || (sent ? 'Merci, c’est bien reçu !' : review ? 'On relit et c’est parti' : 'Rien à envoyer pour l’instant');
+  $('#back').hidden = !index || sent;
+  $('#send').hidden = $('#copy').hidden = !review;
+  $('#notice').textContent = review ? 'Tes réponses arrivent directement dans ma boîte mail.' : '';
   forward.hidden = review;
   resetArmed = false;
   $('#reset').textContent = 'Tout effacer';
@@ -1044,14 +1079,27 @@ function showQuestion() {
       recap.append(row);
     });
     container.append(recap);
-    const message = questions.filter(answered).map(question => question.label.toUpperCase() + '\n' + lines(question).join('\n')).join('\n\n');
-    $('#draft').href = 'mailto:sonat.hello@gmail.com?subject=Mon%20retour%20Sonat%20b%C3%AAta%201&body=' + encodeURIComponent(message.replaceAll('\n','\r\n').toWellFormed());
+    const who = make('div','field more'), ask = make('label','','Ton prénom ou pseudo, si tu veux'), name = document.createElement('input');
+    ask.htmlFor = name.id = 'who';
+    name.type = 'text';
+    name.maxLength = 60;
+    name.autocomplete = 'given-name';
+    name.placeholder = 'Pour savoir qui remercier…';
+    name.value = answers.who || '';
+    name.oninput = () => { answers.who = name.value; };
+    who.append(ask,name);
+    container.append(who);
+    const signature = () => (answers.who || '').trim();
+    const message = () => (signature() ? 'DE LA PART DE\n' + signature() + '\n\n' : '')
+      + questions.filter(answered).map(question => question.label.toUpperCase() + '\n' + lines(question).join('\n')).join('\n\n');
+    $('#send').onclick = () => sendAnswers(signature());
     $('#copy').onclick = async () => {
-      $('#notice').textContent = await putInClipboard(message)
+      $('#notice').textContent = await putInClipboard(message())
         ? 'Réponses copiées. Colle-les dans un e-mail à sonat.hello@gmail.com.'
-        : 'La copie n’a pas fonctionné. Utilise « Envoyer par e-mail ».';
+        : 'La copie n’a pas fonctionné. Utilise « Envoyer mes réponses ».';
     };
   }
+  if (sent) container.append(make('p','','Je lis chaque réponse. Ton avis m’aide vraiment à améliorer Sonat.'));
   updateAction();
   if (!question && !review) forward.textContent = 'Fermer';
   const first = question?.fields[0].kind === 'text' && container.querySelector('textarea');
@@ -1064,9 +1112,12 @@ function toggleSurvey(open) {
   avis.classList.toggle('asking', open);
   opener.setAttribute('aria-expanded', String(open));
   if (open) {
-    if (index === questions.length && !hasAnswers()) index = 0;
+    if (index === questions.length && !hasAnswers() && !sent) index = 0;
     showQuestion();
-  } else opener.focus({preventScroll:true});
+  } else {
+    if (sent) { sent = false; index = 0; }
+    opener.focus({preventScroll:true});
+  }
   avis.scrollIntoView({block: open ? 'start' : 'end'});
 }
 opener.onclick = () => toggleSurvey(true);
