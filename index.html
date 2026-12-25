@@ -358,6 +358,51 @@ footer .wrap {justify-content:center; padding-block:26px; flex-wrap:wrap; gap:10
   #aide,#avis,.spines li,article {background:none!important; min-height:0!important}
 }
 
+/* Notes en égaliseur et précisions du questionnaire. */
+#steps {grid-template-columns:repeat(8,1fr)}
+#avis.asking {padding-top:clamp(12px,2.5svh,40px)!important}
+.survey-top {margin-bottom:clamp(14px,3svh,48px)}
+#question {max-width:20ch; font-size:clamp(34px,4.6vw,76px)}
+/* Les questions à notes tiennent sur une ligne, sauf sur téléphone. */
+@media (min-width:721px) {#question:has(+#answer .eq) {max-width:none; white-space:nowrap}}
+#answer h4 {margin:0 0 14px; font-size:clamp(20px,1.7vw,26px); font-weight:600; line-height:1.25; letter-spacing:-.02em; color:inherit}
+.field[hidden] {display:none}
+.field.more {margin-top:clamp(20px,3.2svh,38px); animation:rise .4s cubic-bezier(.2,0,0,1) both}
+.field.more textarea {font-size:clamp(20px,1.7vw,27px)}
+.option.space {gap:10px; padding-left:20px}
+.option svg {width:24px; height:24px; flex:none}
+.option.space:has(:checked) {color:var(--tone)}
+.option.small {display:inline-flex; min-height:44px; padding:0 18px; margin-top:14px; font-size:16px}
+.eq {display:grid; grid-template-columns:repeat(var(--count),1fr); gap:clamp(4px,.7vw,10px); height:clamp(130px,24svh,220px); max-width:760px}
+.eq label {position:relative; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; cursor:pointer}
+.eq input {position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer}
+.eq i {position:absolute; inset:auto 0 0; height:calc(26% + 74%*var(--level)); border-radius:8px; background:var(--on-color); opacity:.2; transform-origin:bottom; transition:opacity .16s calc(var(--i)*14ms),scale .35s cubic-bezier(.2,1.2,.4,1) calc(var(--i)*14ms); pointer-events:none}
+.eq b {position:relative; padding-bottom:9px; color:var(--on-color); font-size:17px; font-weight:650; line-height:1; font-variant-numeric:tabular-nums; pointer-events:none; transition:color .16s calc(var(--i)*14ms)}
+.eq .lit i {opacity:1}
+.eq.preview .lit i {opacity:.82}
+.eq .lit b {color:var(--ink)}
+.eq label:has(:focus-visible) {outline:3px solid var(--on-color); outline-offset:3px; border-radius:8px}
+.ends {display:flex; justify-content:space-between; gap:20px; max-width:760px; margin-top:12px; font-size:17px; font-weight:550}
+.trio {display:grid; grid-template-columns:repeat(3,1fr); gap:0 clamp(24px,4vw,64px)}
+.trio .eq {height:clamp(100px,19svh,170px)}
+.trio .more,.trio .key {grid-column:1/-1}
+#survey .key {margin:-10px 0 20px}
+.recap span {white-space:pre-line}
+@media (hover:hover) {.eq label:hover i {scale:1 1.05}}
+@media (max-width:720px) {
+  .trio {grid-template-columns:1fr; gap:22px}
+  .trio .bars {display:grid; grid-template-columns:1fr auto; align-items:center}
+  #answer.trio .bars h4 {margin:0}
+  #survey .key {margin:-8px 0 -8px}
+  .trio .levels {display:contents}
+  .trio .eq {grid-column:1/-1; grid-row:2; height:76px; margin-top:10px}
+  .trio .option.small {margin:0; grid-column:2; grid-row:1}
+  .trio .more {margin-top:4px}
+  .eq i {border-radius:6px}
+  .eq b {font-size:15px}
+  .ends {font-size:15px}
+}
+
 /* Un même morceau traverse les six espaces. */
 #espaces {min-height:0}
 .spines {display:flex; flex:none; flex-direction:column; min-height:0!important}
@@ -742,17 +787,65 @@ $('#copy-mail').onclick = async () => {
 };
 
 // Questionnaire en mémoire. Seul le testeur peut envoyer le brouillon.
+// Chaque question regroupe des champs. `when` : le champ n’apparaît que si la réponse le mérite.
+const spaces = ['Nouveaux','Bibliothèque','Remplacer','Renommer','Organiser','Convertir'];
+const glance = 'Juste un coup d’œil';
+const tried = () => (answers.tried || []).filter(name => name !== glance);
+const low = (...ids) => ids.some(id => answers[id] > 0 && answers[id] <= 3);
 const questions = [
-  { title:'Quelle a été ta meilleure utilisation de Sonat ?', label:'Meilleure utilisation', hint:'Ce qui t’a le plus servi…' },
-  { title:'Qu’aimerais-tu ajouter, simplifier ou améliorer ?', label:'Améliorations', hint:'Une idée, même simple…' },
-  { title:'Qu’est-ce qui a bien marché ou t’a gêné ?', label:'Expérience', hint:'Un moment précis…' },
-  { title:'Envie de réutiliser Sonat avant ton prochain set ?', label:'Réutilisation', options:['Oui, sans hésiter','Plutôt oui','Je ne sais pas encore','Plutôt non','Non'] }
+  { title:'Tu as essayé quoi dans Sonat ?', label:'Espaces essayés', fields:[
+    { id:'tried', kind:'many', options:[...spaces,glance], alone:glance },
+    { id:'best', kind:'one', ask:'Lequel t’a le plus servi ?', label:'Le plus utile', options:tried, when:() => tried().length > 1 },
+    { id:'bestWhy', kind:'text', ask:'Raconte-moi, il t’a aidé à faire quoi ?', label:'Ce que ça a apporté', hint:'Un moment précis…', when:() => tried().length === 1 || tried().includes(answers.best) }
+  ]},
+  { title:'Sonat a vu juste sur tes morceaux ?', label:'Justesse', fields:[
+    { id:'quality', kind:'bars', from:1, to:5, ask:'Qualité audio', label:'Qualité audio', skip:'Pas vérifié' },
+    { id:'bpm', kind:'bars', from:1, to:5, ask:'BPM', label:'BPM', skip:'Pas vérifié' },
+    { id:'key', kind:'bars', from:1, to:5, ask:'Tonalité', label:'Tonalité', skip:'Pas vérifié' },
+    { id:'wrong', kind:'text', ask:'Qu’est-ce qui clochait ?', label:'Ce qui clochait', hint:'Un BPM doublé, une qualité mal jugée…', when:() => low('quality','bpm','key') }
+  ], ends:['À côté','Pile juste'] },
+  { title:'Tu t’y retrouves facilement ?', label:'Prise en main', fields:[
+    { id:'ease', kind:'bars', from:1, to:5, ends:['Je m’y perds','Tout est clair'] },
+    { id:'easeWhy', kind:'text', ask:'Tu as bloqué où ?', label:'Blocage', hint:'Un écran, un bouton, un mot…', when:() => low('ease') }
+  ]},
+  { title:'Et côté fluidité ?', label:'Fluidité', fields:[
+    { id:'speed', kind:'bars', from:1, to:5, ends:['Ça rame','Ça file'] },
+    { id:'speedWhen', kind:'many', ask:'À quel moment ?', label:'Ralentit pendant', options:['Ouverture','Analyse','Défilement','Écoute','Conversion','Un peu partout'], when:() => low('speed') },
+    { id:'mac', kind:'one', ask:'Ton Mac ?', label:'Mac', options:['Puce Apple','Intel','Je ne sais pas'], when:() => low('speed') }
+  ]},
+  { title:'Tu as croisé des bugs ?', label:'Bugs', fields:[
+    { id:'bugs', kind:'one', options:['Aucun','Des petits','Un qui m’a bloqué','L’app a planté'] },
+    { id:'bugsWhy', kind:'text', max:500, ask:'Raconte, tu faisais quoi juste avant ?', label:'Juste avant', hint:'J’ai cliqué sur… et là…', when:() => answers.bugs && answers.bugs !== 'Aucun' }
+  ]},
+  { title:'Tu garderais Sonat après la bêta ?', label:'Après la bêta', fields:[
+    { id:'again', kind:'bars', from:0, to:10, ends:['Aucune chance','C’est sûr'] },
+    { id:'againWhy', kind:'text', ask:'Qu’est-ce qui te ferait mettre un point de plus ?', label:'Pour un point de plus', hint:'En toute franchise…', when:() => answers.again && answers.again !== '10' }
+  ]},
+  { title:'Si tu pouvais changer ou ajouter une seule chose ?', label:'À changer ou ajouter', fields:[
+    { id:'wish', kind:'text', max:500, hint:'Une idée, même simple…' }
+  ]}
 ];
 const avis = $('#avis'), survey = $('#survey'), card = $('#card'), opener = $('.feedback');
-const answers = questions.map(() => '');
+let answers = {};
 const forward = $('#forward');
-let index = 0, resetArmed = false;
-const hasAnswers = () => answers.some(value => value.trim());
+let index = 0, resetArmed = false, refresh = () => {};
+const make = (tag, className, text) => {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+};
+// Texte d’un champ, vide s’il est masqué ou sans réponse.
+function read(field) {
+  const value = answers[field.id];
+  if (!value || field.when && !field.when()) return '';
+  if (field.kind === 'many') return value.join(', ');
+  if (field.kind === 'bars' && value !== field.skip) return value + '/' + field.to;
+  return value.trim();
+}
+const lines = question => question.fields.flatMap(field => read(field) ? [(field.label ? field.label + ' : ' : '') + read(field)] : []);
+const answered = question => !!question && lines(question).length > 0;
+const hasAnswers = () => questions.some(answered);
 const steps = [...questions, { label:'Relecture' }].map((step, i) => {
   const item = document.createElement('li'), button = document.createElement('button');
   button.type = 'button';
@@ -763,9 +856,9 @@ const steps = [...questions, { label:'Relecture' }].map((step, i) => {
   return button;
 });
 function updateAction() {
-  forward.textContent = answers[index]?.trim() ? (index === questions.length-1 ? 'Relire' : 'Suivant') : 'Passer';
+  forward.textContent = answered(questions[index]) ? (index === questions.length-1 ? 'Relire' : 'Suivant') : 'Passer';
   steps.forEach((button, i) => {
-    button.classList.toggle('done', !!answers[i]?.trim());
+    button.classList.toggle('done', answered(questions[i]));
     if (i === index) button.setAttribute('aria-current','step');
     else button.removeAttribute('aria-current');
   });
@@ -780,13 +873,141 @@ function goTo(next) {
   card.style.animation = 'none';
   card.offsetWidth;
   card.style.animation = '';
+  // Une question longue a pu faire défiler la page : on repart du haut.
+  if (survey.getBoundingClientRect().top < 0) avis.scrollIntoView({block:'start'});
+}
+function save(id, value) {
+  answers[id] = value;
+  refresh();
+  updateAction();
+}
+// Un second clic sur la même réponse la retire.
+function clearable(choice, id) {
+  choice.onpointerdown = () => { choice.wasChecked = choice.checked; };
+  choice.onclick = () => {
+    if (choice.wasChecked) { choice.checked = false; save(id,''); }
+    choice.wasChecked = false;
+  };
+}
+function choices(field, box, name) {
+  const group = make('div','options'), many = field.kind === 'many';
+  group.setAttribute('role', many ? 'group' : 'radiogroup');
+  group.setAttribute('aria-labelledby',name);
+  let shown = '';
+  const fill = () => {
+    const options = typeof field.options === 'function' ? field.options() : field.options;
+    if (options.join() === shown) return;
+    shown = options.join();
+    group.replaceChildren(...options.map(option => {
+      const label = make('label','option'), choice = document.createElement('input'), space = spaces.indexOf(option);
+      choice.type = many ? 'checkbox' : 'radio';
+      choice.name = field.id;
+      choice.value = option;
+      choice.checked = many ? !!answers[field.id]?.includes(option) : answers[field.id] === option;
+      if (many) choice.onchange = () => {
+        // « Juste un coup d’œil » et les espaces s’excluent.
+        if (choice.checked && field.alone) for (const other of group.querySelectorAll('input'))
+          if (other !== choice && (option === field.alone || other.value === field.alone)) other.checked = false;
+        save(field.id, [...group.querySelectorAll(':checked')].map(input => input.value));
+      };
+      else { choice.onchange = () => save(field.id,option); clearable(choice,field.id); }
+      label.append(choice);
+      if (space >= 0) {
+        const band = document.querySelectorAll('.spines li')[space], icon = band.querySelector('svg').cloneNode(true);
+        label.style.setProperty('--tone',band.style.getPropertyValue('--tone'));
+        label.classList.add('space');
+        label.append(icon);
+      }
+      label.append(option);
+      return label;
+    }));
+  };
+  fill();
+  box.append(group);
+  return fill;
+}
+// Une note se lit comme un égaliseur : les barres montent jusqu’à la valeur choisie.
+function bars(field, box, name, ends) {
+  const group = make('div','levels'), row = make('div','eq'), count = field.to-field.from+1;
+  group.setAttribute('role','radiogroup');
+  group.setAttribute('aria-labelledby',name);
+  row.style.setProperty('--count',count);
+  const pitch = i => 220*2**([0,2,4,7,9,12,14,16,19,21,24][Math.round(i*(count === 11 ? 1 : 2))]/12);
+  const columns = Array.from({length:count},(_, i) => {
+    const value = String(field.from+i), label = make('label'), choice = document.createElement('input');
+    label.style.setProperty('--level',(i+1)/count);
+    label.style.setProperty('--i',i);
+    choice.type = 'radio'; choice.name = field.id; choice.value = value;
+    choice.setAttribute('aria-label', value + ' sur ' + field.to + (i === 0 ? ', ' + ends[0] : i === count-1 ? ', ' + ends[1] : ''));
+    choice.checked = answers[field.id] === value;
+    choice.onchange = () => { save(field.id,value); sounds.pluck(pitch(i),1); };
+    clearable(choice,field.id);
+    label.onpointerenter = event => {
+      if (event.pointerType !== 'mouse') return;
+      paint(i);
+      sounds.pluck(pitch(i),.4);
+    };
+    label.append(choice,make('i'),make('b','',value));
+    return label;
+  });
+  // Au survol, on prévisualise la note ; sinon, on montre celle qui est choisie.
+  function paint(preview = -1) {
+    const chosen = columns.findIndex(label => label.firstChild.checked), until = preview < 0 ? chosen : preview;
+    columns.forEach((label, i) => label.classList.toggle('lit', i <= until));
+    row.classList.toggle('preview', preview >= 0 && preview !== chosen);
+  }
+  row.onpointerleave = () => paint();
+  row.append(...columns);
+  group.append(row);
+  if (field.ends) {
+    const scale = make('div','ends');
+    scale.append(...ends.map(end => make('span','',end)));
+    group.append(scale);
+  }
+  let skip;
+  if (field.skip) {
+    const label = make('label','option small');
+    skip = document.createElement('input');
+    skip.type = 'radio'; skip.name = field.id;
+    skip.checked = answers[field.id] === field.skip;
+    skip.onchange = () => save(field.id,field.skip);
+    clearable(skip,field.id);
+    label.append(skip,field.skip);
+    group.append(label);
+  }
+  box.append(group);
+  paint();
+  return () => paint(columns.findIndex(label => label.matches(':hover') && label.firstChild.checked));
+}
+function writing(field, box, name) {
+  const area = document.createElement('textarea'), hint = make('div','hint'), limit = make('span');
+  area.setAttribute('aria-labelledby',name);
+  area.setAttribute('aria-describedby','limit-'+field.id);
+  area.rows = 1;
+  area.maxLength = field.max || 220;
+  area.placeholder = field.hint;
+  area.value = answers[field.id] || '';
+  limit.id = 'limit-'+field.id;
+  hint.append(make('span','','Évite les titres et les noms de fichiers.'),limit);
+  const grow = () => {
+    limit.textContent = area.value.length + ' / ' + area.maxLength;
+    area.style.height = 'auto';
+    area.style.height = area.scrollHeight + 2 + 'px';
+  };
+  area.oninput = () => { answers[field.id] = area.value; grow(); updateAction(); };
+  area.onkeydown = event => {
+    if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) { event.preventDefault(); goTo(index+1); }
+  };
+  box.append(area,hint);
+  return grow;
 }
 function showQuestion() {
   const question = questions[index];
   const review = !question && hasAnswers();
   const container = $('#answer');
   container.replaceChildren();
-  $('#position').textContent = question ? 'Question ' + (index+1) + ' sur 4, facultative' : 'Relecture';
+  container.className = question && question.fields.filter(field => field.kind === 'bars').length > 1 ? 'trio' : '';
+  $('#position').textContent = question ? 'Question ' + (index+1) + ' sur ' + questions.length + ', facultative' : 'Relecture';
   $('#question').textContent = question?.title || (review ? 'On relit et c’est parti' : 'Rien à envoyer pour l’instant');
   $('#back').hidden = !index;
   $('#draft').hidden = $('#copy').hidden = !review;
@@ -794,79 +1015,47 @@ function showQuestion() {
   forward.hidden = review;
   resetArmed = false;
   $('#reset').textContent = 'Tout effacer';
-  updateAction();
-  let field;
-  if (question?.options) {
-    const group = document.createElement('div');
-    group.className = 'options';
-    group.setAttribute('role','radiogroup');
-    group.setAttribute('aria-labelledby','question');
-    for (const option of question.options) {
-      const label = document.createElement('label'), choice = document.createElement('input');
-      label.className = 'option';
-      choice.type = 'radio';
-      choice.name = 'intent';
-      choice.checked = answers[index] === option;
-      choice.onchange = () => { answers[index] = option; updateAction(); };
-      // Un second clic sur la même réponse la retire.
-      choice.onpointerdown = () => { choice.wasChecked = choice.checked; };
-      choice.onclick = () => {
-        if (choice.wasChecked) { choice.checked = false; answers[index] = ''; updateAction(); }
-        choice.wasChecked = false;
-      };
-      label.append(choice, option);
-      group.append(label);
-    }
-    container.append(group);
-  } else if (question) {
-    field = document.createElement('textarea');
-    field.setAttribute('aria-labelledby','question');
-    field.setAttribute('aria-describedby','limit');
-    field.rows = 1;
-    field.maxLength = 220;
-    field.placeholder = question.hint;
-    field.value = answers[index];
-    const hint = document.createElement('div'), advice = document.createElement('span'), limit = document.createElement('span');
-    hint.className = 'hint';
-    advice.textContent = 'Évite les titres et les noms de fichiers.';
-    limit.id = 'limit';
-    hint.append(advice, limit);
-    field.oninput = () => {
-      answers[index] = field.value;
-      limit.textContent = field.value.length + ' / ' + field.maxLength;
-      field.style.height = 'auto';
-      field.style.height = field.scrollHeight + 2 + 'px';
-      updateAction();
-    };
-    field.onkeydown = event => {
-      if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) { event.preventDefault(); goTo(index+1); }
-    };
-    container.append(field, hint);
-    field.oninput();
+  refresh = () => {};
+  if (question) {
+    if (question.ends) container.append(make('p','key','1 : ' + question.ends[0].toLowerCase() + ', 5 : ' + question.ends[1].toLowerCase()));
+    const updates = question.fields.map(field => {
+      const box = make('div','field ' + field.kind + (field.when ? ' more' : ''));
+      let name = 'question';
+      if (field.ask) {
+        const ask = make('h4','',field.ask);
+        ask.id = name = 'ask-'+field.id;
+        box.append(ask);
+      }
+      container.append(box);
+      const update = field.kind === 'text' ? writing(field,box,name)
+        : field.kind === 'bars' ? bars(field,box,name,field.ends || question.ends) : choices(field,box,name);
+      return () => { box.hidden = !!field.when && !field.when(); if (!box.hidden) update(); };
+    });
+    refresh = () => updates.forEach(update => update());
+    refresh();
   } else if (review) {
-    const recap = document.createElement('div');
-    recap.className = 'recap';
-    answers.forEach((value, i) => {
-      if (!value.trim()) return;
-      const row = document.createElement('button'), name = document.createElement('b'), text = document.createElement('span'), edit = document.createElement('i');
+    const recap = make('div','recap');
+    questions.forEach((question, i) => {
+      if (!answered(question)) return;
+      const row = make('button');
       row.type = 'button';
-      name.textContent = questions[i].label;
-      text.textContent = value.trim();
-      edit.textContent = 'Modifier';
-      row.append(name, text, edit);
+      row.append(make('b','',question.label),make('span','',lines(question).join('\n')),make('i','','Modifier'));
       row.onclick = () => goTo(i);
       recap.append(row);
     });
     container.append(recap);
-    const message = answers.flatMap((v,i) => v.trim() ? [questions[i].label + ' : ' + v.trim()] : []).join('\n\n');
+    const message = questions.filter(answered).map(question => question.label.toUpperCase() + '\n' + lines(question).join('\n')).join('\n\n');
     $('#draft').href = 'mailto:sonat.hello@gmail.com?subject=Mon%20retour%20Sonat%20b%C3%AAta%201&body=' + encodeURIComponent(message.replaceAll('\n','\r\n').toWellFormed());
     $('#copy').onclick = async () => {
       $('#notice').textContent = await putInClipboard(message)
         ? 'Réponses copiées. Colle-les dans un e-mail à sonat.hello@gmail.com.'
         : 'La copie n’a pas fonctionné. Utilise « Envoyer par e-mail ».';
     };
-  } else forward.textContent = 'Fermer';
-  if (field && matchMedia('(hover:hover)').matches) field.focus({preventScroll:true});
+  }
+  updateAction();
+  if (!question && !review) forward.textContent = 'Fermer';
+  const first = question?.fields[0].kind === 'text' && container.querySelector('textarea');
+  if (first && matchMedia('(hover:hover)').matches) first.focus({preventScroll:true});
   else $('#question').focus({preventScroll:true});
 }
 function toggleSurvey(open) {
@@ -887,7 +1076,7 @@ $('#back').onclick = () => goTo(index-1);
 forward.onclick = () => index === questions.length ? toggleSurvey(false) : goTo(index+1);
 $('#reset').onclick = () => {
   if (!resetArmed) { resetArmed = true; $('#reset').textContent = 'Confirmer l’effacement'; return; }
-  answers.fill('');
+  answers = {};
   goTo(0);
 };
 
