@@ -57,6 +57,7 @@ h1 {max-width:15ch; padding:0 .05em .08em 0; font-size:clamp(46px,7.4vw,118px); 
 @media (max-width:850px) {.phone {display:block}}
 html[data-os=mac] .pc,html[data-os=pc] .mac {display:none!important}
 .os {display:flex; gap:8px; margin-top:clamp(24px,3.6svh,36px)}
+.inside>.os {grid-column:1/-1; margin:0}
 .os label {position:relative; display:flex; align-items:center; min-height:46px; padding:0 22px; border-radius:30px; box-shadow:inset 0 0 0 1.5px var(--edge); font-size:16px; font-weight:550; cursor:pointer; transition:background .2s,color .2s}
 .os input {position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0}
 .os label:has(:checked) {background:var(--ink); color:var(--bg)}
@@ -194,6 +195,10 @@ footer :focus-visible {outline-color:var(--on-color)}
   <section class="step" style="--tone:var(--cyan)">
     <h2><button class="band" type="button" aria-expanded="false" aria-controls="s2"><span class="n">2</span><span class="name">Installe</span><span class="what"><span class="mac">Sonat sur ton Mac, en deux minutes</span><span class="pc">Sonat sur ton PC, en deux minutes</span></span><span class="count"></span></button></h2>
     <div class="fold" id="s2"><div><div class="inside">
+      <div class="os" role="radiogroup" aria-label="Ton ordinateur">
+        <label><input type="radio" name="os-installe" value="mac">Mac</label>
+        <label><input type="radio" name="os-installe" value="pc">PC Windows</label>
+      </div>
       <ul class="tasks">
         <li><label><input type="checkbox" id="telecharge"><span><b><span class="mac">J’ai téléchargé la bonne version</span><span class="pc">J’ai téléchargé Sonat</span></b><small><span class="mac">Puce Apple si ton Mac a une puce M1 ou plus récente. Sinon, Intel.</span><span class="pc">Si ton navigateur dit que le fichier est rarement téléchargé, choisis de le conserver.</span></small></span></label></li>
         <li><label><input type="checkbox" id="installe"><span><b><span class="mac">J’ai glissé Sonat dans Applications</span><span class="pc">J’ai lancé l’installation</span></b><small><span class="mac">Ouvre d’abord le fichier téléchargé.</span><span class="pc">Double-clique sur le fichier téléchargé. Si « Windows a protégé votre ordinateur » s’affiche, clique sur « Informations complémentaires », puis « Exécuter quand même ».</span></small></span></label></li>
@@ -307,13 +312,16 @@ if (/^\p{L}[\p{L}’' -]{0,19}$/u.test(first)) $('#hello').textContent = 'Salut 
 let os = /win/i.test(navigator.userAgentData?.platform || navigator.platform) ? 'pc' : 'mac';
 try { os = {mac:'mac',pc:'pc'}[localStorage.getItem('sonat-ordinateur')] || os; } catch {}
 document.documentElement.dataset.os = os;
-for (const choice of all('.os input')) {
-  choice.checked = choice.value === os;
-  choice.onchange = () => {
-    document.documentElement.dataset.os = choice.value;
-    try { localStorage.setItem('sonat-ordinateur',choice.value); } catch {}
-  };
-}
+// Deux boutons identiques, en haut et dans « Installe » : ils restent d’accord.
+const pick = value => {
+  document.documentElement.dataset.os = value;
+  for (const choice of all('.os input')) choice.checked = choice.value === value;
+};
+for (const choice of all('.os input')) choice.onchange = () => {
+  pick(choice.value);
+  try { localStorage.setItem('sonat-ordinateur',choice.value); } catch {}
+};
+pick(os);
 
 const steps = all('.step'), wave = $('.wave'), key = 'sonat-bienvenue';
 let saved = [];
