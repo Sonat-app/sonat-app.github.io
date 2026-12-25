@@ -646,7 +646,7 @@ footer {position:relative}
           <p>Sonat analyse hors ligne et n’envoie ni ta musique ni tes statistiques. Seul « Chercher sur Internet » transmet l’artiste et le titre à MusicBrainz.</p>
           <p>Cette page charge le catalogue NTS et se connecte à la radio écoutée (RadioKing, Radio France ou Radio Mast). Elle retient ta dernière radio et ton réglage des sons dans ton navigateur. Tes réponses au questionnaire ne partent que si tu cliques sur « Envoyer mes réponses ». Elles passent par Web3Forms, un service qui me les transmet par e-mail et en garde une copie pendant environ sept jours. Ton prénom est facultatif.</p>
         </details>
-        <details><summary>Désinstaller Sonat</summary><p>Quitte Sonat et mets l’app à la corbeille. Pour effacer aussi le catalogue et les réglages, supprime les dossiers <code>Sonat</code> et <code>sonat-app</code> dans <code>~/Library/Application Support</code>. Tes morceaux sont stockés à part.</p></details>
+        <details><summary>Désinstaller Sonat</summary><p>Quitte Sonat. Sur Mac, mets l’app à la corbeille. Sur PC, désinstalle-la dans les Paramètres de Windows. Pour effacer aussi le catalogue et les réglages, supprime les dossiers <code>Sonat</code> et <code>sonat-app</code> dans <code>~/Library/Application Support</code> sur Mac, ou <code>%APPDATA%</code> sur PC. Tes morceaux sont stockés à part.</p></details>
       </div>
     </div>
   </section>
@@ -818,7 +818,7 @@ const questions = [
   { title:'Et côté fluidité ?', label:'Fluidité', fields:[
     { id:'speed', kind:'bars', from:1, to:5, ends:['Ça rame','Ça file'] },
     { id:'speedWhen', kind:'many', ask:'À quel moment ?', label:'Ralentit pendant', options:['Ouverture','Analyse','Défilement','Écoute','Conversion','Un peu partout'], when:() => low('speed') },
-    { id:'mac', kind:'one', ask:'Ton Mac ?', label:'Mac', options:['Puce Apple','Intel','Je ne sais pas'], when:() => low('speed') }
+    { id:'mac', kind:'one', ask:'Ton ordinateur ?', label:'Ordinateur', options:['Mac puce Apple','Mac Intel','PC Windows','Je ne sais pas'], when:() => low('speed') }
   ]},
   { title:'Tu as croisé des bugs ?', label:'Bugs', fields:[
     { id:'bugs', kind:'one', options:['Aucun','Des petits','Un qui m’a bloqué','L’app a planté'] },

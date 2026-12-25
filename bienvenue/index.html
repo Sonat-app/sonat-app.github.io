@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bienvenue dans la bêta de Sonat</title>
+<meta name="description" content="Cinq étapes pour bien démarrer le test de Sonat, du 25 décembre au 30 janvier.">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#121217">
+<meta property="og:title" content="Bienvenue dans la bêta de Sonat">
+<meta property="og:description" content="Cinq étapes pour bien démarrer, du 25 décembre au 30 janvier.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath fill='%233d7bff' d='M4 4 L47 4 L47 47 L4 47 Z M53 4 L54 4 C77.196 4 96 22.804 96 46 L96 47 L53 47 Z M47 53 L47 96 L4 96 C4 72.252 23.252 53 47 53 M53 96 L53 53 L96 53 C96 76.748 76.748 96 53 96'/%3E%3C/svg%3E">
+<style>
+:root {
+  color-scheme:dark;
+  --bg:#121217; --panel:#19191f; --raised:#1f1f25; --ink:#e8e8ee; --muted:#aaaab5; --line:#292930; --edge:#4a4a55; --on-color:#0e0e12; --sky:#70baff;
+  --new:#3da1ff; --replace:#ec5f67; --rename:#b26cff; --organize:#ff8a3d; --convert:#2ee599; --cyan:#2dd4ff;
+  --wave-colors:#b26cff,#6e7bff,#3da1ff,#2dd4ff,#2ee599,#f5c842,#ff8a3d,#ff5263;
+  --sunset:linear-gradient(90deg,#3da1ff,#5c95ff 25%,#8286ff 50%,#ac7cfb 75%,#d47cec);
+  --gutter:clamp(22px,6.45vw,112px); --side:max(var(--gutter),(100% - 1360px)/2); --out:cubic-bezier(.2,0,0,1);
+  font:17px/1.55 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;
+  color:var(--ink); background:var(--bg); scroll-padding-top:80px;
+}
+* {box-sizing:border-box}
+body,h1,h2,h3,p,ul,ol {margin:0}
+ul,ol {padding:0; list-style:none}
+a,button,input {color:inherit; font:inherit; cursor:pointer; -webkit-tap-highlight-color:transparent}
+button {border:none; background:none; padding:0; text-align:left}
+:focus-visible {outline:3px solid #68cfff; outline-offset:4px}
+[hidden] {display:none!important}
+svg {width:20px; height:20px; stroke:currentColor; stroke-width:1.75; stroke-linejoin:round; stroke-linecap:round; fill:none; flex:none}
+.wrap {width:min(1360px,100% - var(--gutter)*2); margin-inline:auto}
+header {position:sticky; top:0; z-index:5; background:var(--bg)}
+.bar {position:relative; display:flex; align-items:center; justify-content:center; height:80px; border-bottom:1px solid #ffffff1c}
+.brand {display:flex; align-items:center; gap:9px; min-height:44px; font-size:29px; font-weight:650; letter-spacing:-.035em; text-decoration:none}
+.brand svg {width:32px; height:32px}
+.beta {display:inline-flex; align-items:center; height:28px; margin-left:15px; padding:0 12px; border:1.5px solid transparent; border-radius:20px; background:linear-gradient(var(--bg),var(--bg)) padding-box,linear-gradient(90deg,var(--wave-colors)) border-box; font-size:13px; font-weight:600; letter-spacing:-.01em; line-height:1; white-space:nowrap}
+#sfx {position:absolute; right:0; display:flex; align-items:center; justify-content:flex-end; gap:8px; min-width:44px; min-height:44px; font-size:14px; font-weight:500}
+#sfx .off,#sfx[aria-pressed=false] .on {display:none}
+#sfx[aria-pressed=false] .off {display:block}
+
+.hero {padding-block:clamp(48px,9svh,112px) clamp(32px,5svh,56px)}
+h1 {max-width:15ch; padding:0 .05em .08em 0; font-size:clamp(46px,7.4vw,118px); font-weight:600; line-height:.98; letter-spacing:-.045em; text-wrap:balance; overflow-wrap:anywhere}
+@supports (background-clip:text) or (-webkit-background-clip:text) {
+  h1 {width:fit-content; background:linear-gradient(110deg,#b976ff 3%,#6976ff 37%,#4286ff 66%,#45adff 98%); -webkit-background-clip:text; background-clip:text; color:transparent}
+  /* Repart du vert de la dernière étape et revient au bleu de la première. */
+  .know h2 span {padding:0 .05em .1em 0; background:linear-gradient(90deg,var(--convert),var(--cyan) 50%,var(--new)); -webkit-background-clip:text; background-clip:text; color:transparent}
+}
+.lead {max-width:44ch; margin-top:clamp(20px,3svh,32px); font-size:clamp(19px,1.6vw,24px); line-height:1.4; letter-spacing:-.012em; text-wrap:pretty}
+/* La forme d’onde se colore à chaque case cochée. */
+.wave {display:flex; align-items:center; gap:clamp(1px,.25vw,4px); height:clamp(64px,12svh,120px); margin-top:clamp(36px,6svh,72px)}
+.wave i {flex:1; min-width:1px; border-radius:3px; background:var(--edge); transition:background .5s var(--out),scale .5s var(--out)}
+.wave i.on {background:var(--tone)}
+.wave i.fresh {scale:1 1.35}
+.phone {display:none; margin-top:16px; color:var(--sky); font-weight:500}
+@media (max-width:850px) {.phone {display:block}}
+html[data-os=mac] .pc,html[data-os=pc] .mac {display:none!important}
+.os {display:flex; gap:8px; margin-top:clamp(24px,3.6svh,36px)}
+.os label {position:relative; display:flex; align-items:center; min-height:46px; padding:0 22px; border-radius:30px; box-shadow:inset 0 0 0 1.5px var(--edge); font-size:16px; font-weight:550; cursor:pointer; transition:background .2s,color .2s}
+.os input {position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0}
+.os label:has(:checked) {background:var(--ink); color:var(--bg)}
+.os label:has(:focus-visible) {outline:3px solid #68cfff; outline-offset:3px}
+.status {margin-top:18px; color:var(--muted)}
+.status b {color:var(--ink); font-weight:600}
+
+.step {--name:clamp(34px,min(5.4vw,8.4svh),96px)}
+.step h2 {font-weight:600}
+.band {display:grid; grid-template-columns:calc(var(--name)*.66) minmax(0,1fr) minmax(0,1fr) auto; align-items:center; gap:clamp(14px,2.2vw,40px); width:100%; min-height:clamp(92px,12.5svh,140px); padding:14px var(--side); background:var(--tone); color:var(--on-color); transition:min-height .35s var(--out)}
+.band .n,.band .name {font-size:var(--name); font-weight:600; line-height:1; letter-spacing:-.045em}
+.band .n {font-variant-numeric:tabular-nums; margin-right:-1em}
+.band .name {transition:translate .35s var(--out)}
+.band .what {font-size:clamp(16px,1.45vw,23px); font-weight:500; line-height:1.3; letter-spacing:-.01em}
+.band .count {display:grid; place-items:center; min-width:58px; height:36px; padding:0 12px; border:2px solid; border-radius:20px; font-size:16px; font-weight:650; letter-spacing:0; font-variant-numeric:tabular-nums}
+.step.done .count {background:var(--on-color); border-color:var(--on-color); color:var(--tone)}
+.band:focus-visible {outline-color:var(--on-color); outline-offset:-7px}
+.fold {display:grid; grid-template-rows:0fr; visibility:hidden; transition:grid-template-rows .45s var(--out),visibility 0s .45s}
+.fold>div {min-height:0; overflow:hidden}
+.open .fold {grid-template-rows:1fr; visibility:visible; transition-delay:0s}
+.inside {display:grid; grid-template-columns:minmax(0,1.35fr) minmax(0,1fr); gap:36px clamp(40px,7vw,112px); padding:clamp(34px,5vw,72px) var(--side) clamp(44px,6vw,88px)}
+.inside>* {min-width:0}
+.tasks label {display:grid; grid-template-columns:30px minmax(0,1fr); gap:18px; padding:18px 0; border-top:1px solid var(--line); cursor:pointer}
+.tasks li:last-child label {border-bottom:1px solid var(--line)}
+.tasks input {appearance:none; -webkit-appearance:none; width:30px; height:30px; margin:0; border:2px solid var(--edge); border-radius:50%; display:grid; place-items:center; transition:background .2s,border-color .2s}
+.tasks input::after {content:""; width:12px; height:6px; margin-top:-4px; border:solid var(--on-color); border-width:0 0 2.5px 2.5px; rotate:-45deg; scale:0; transition:scale .25s cubic-bezier(.2,1.4,.4,1)}
+.tasks input:checked {background:var(--tone); border-color:var(--tone)}
+.tasks input:checked::after {scale:1}
+.tasks b {display:block; font-size:clamp(19px,1.5vw,23px); font-weight:550; line-height:1.35; letter-spacing:-.014em; transition:color .2s}
+.tasks input:checked+span b {color:var(--muted)}
+.tasks small,.side p {display:block; margin-top:4px; color:var(--muted); font-size:16px; line-height:1.5; text-wrap:pretty}
+.side h3 {font-size:clamp(20px,1.6vw,25px); font-weight:550; line-height:1.3; letter-spacing:-.014em}
+.ask {max-width:52ch; margin-bottom:26px; color:var(--muted); font-size:clamp(18px,1.4vw,21px); line-height:1.45; text-wrap:pretty}
+.ask b {color:var(--ink); font-weight:550}
+.side>*+h3 {margin-top:30px}
+.files {display:grid; gap:10px; margin-bottom:30px}
+.btn {display:inline-flex; align-items:center; justify-content:center; gap:14px; min-height:54px; padding:0 25px; border-radius:40px; background:var(--ink); color:var(--bg); font-size:16px; font-weight:550; line-height:1.2; letter-spacing:-.01em; text-decoration:none; transition:background .18s,transform .18s}
+.files .btn {justify-content:space-between}
+.btn small {font-size:14px; font-weight:500; opacity:.72}
+.btn.off {background:none; color:var(--muted); box-shadow:inset 0 0 0 1px var(--edge)}
+.go {grid-column:1/-1; justify-self:start; background:var(--tone); color:var(--on-color)}
+.link {color:var(--sky); text-decoration:underline; text-underline-offset:.22em; overflow-wrap:anywhere}
+.stop {padding:clamp(22px,2.2vw,32px); border-radius:20px; background:var(--replace); color:var(--on-color)}
+.stop p,.stop .link {color:inherit}
+
+.know {padding-block:clamp(72px,8.5vw,136px)}
+.know .wrap {display:grid; grid-template-columns:1fr 1.35fr; gap:clamp(30px,7vw,112px); align-items:start}
+.know h2 {font-size:clamp(42px,5vw,80px); font-weight:600; line-height:1.03; letter-spacing:-.03em; text-wrap:balance}
+details {border-top:1px solid var(--line)}
+details:last-child {border-bottom:1px solid var(--line)}
+summary {display:flex; align-items:center; justify-content:space-between; gap:20px; padding:22px 0; cursor:pointer; list-style:none; font-size:clamp(20px,1.6vw,25px); font-weight:550; line-height:1.35; letter-spacing:-.014em}
+summary::-webkit-details-marker {display:none}
+summary::after {content:"+"; color:var(--sky); font-size:28px; font-weight:400; line-height:1}
+details[open] summary::after {content:"−"}
+details[open] {padding-bottom:24px}
+details p {color:var(--muted); text-wrap:pretty}
+details p+p {margin-top:12px}
+details b {color:var(--ink); font-weight:550}
+code {font-size:.9em; overflow-wrap:anywhere}
+footer {background:var(--sunset); color:var(--on-color); font-size:15px; font-weight:500}
+footer .wrap {display:flex; flex-wrap:wrap; justify-content:center; gap:4px 44px; padding-block:26px}
+footer a {display:grid; align-items:center; min-height:44px; text-decoration:none}
+footer :focus-visible {outline-color:var(--on-color)}
+@media (hover:hover) {
+  .band:hover .name {translate:12px 0}
+  .btn:not(.off):hover {background:#fff; color:var(--on-color); transform:translateY(-2px)}
+  .tasks label:hover input:not(:checked) {border-color:var(--tone)}
+  .os label:not(:has(:checked)):hover {background:var(--raised)}
+  .link:hover,summary:hover {color:#fff}
+  .stop .link:hover {color:inherit; text-decoration-thickness:2px}
+  footer a:hover {text-decoration:underline; text-underline-offset:.22em}
+}
+@media (max-width:850px) {
+  :root {scroll-padding-top:64px}
+  .bar {height:64px}
+  .beta {height:24px; margin-left:9px; padding:0 9px; font-size:12px}
+  #sfx span {display:none}
+  .band {grid-template-columns:calc(var(--name)*.66) minmax(0,1fr) auto; gap:4px 12px; min-height:96px}
+  .band .what {grid-column:2; grid-row:2}
+  .band .count {grid-column:3; grid-row:1/3; min-width:50px; height:32px; padding:0 8px; font-size:15px}
+  .inside,.know .wrap {grid-template-columns:minmax(0,1fr)}
+}
+@media (prefers-reduced-motion:reduce) {*,*::before,*::after {animation:none!important; transition:none!important}}
+@media print {
+  :root {color-scheme:light; --bg:#fff; --ink:#000; --muted:#333; --line:#ccc; --sky:#134b9a}
+  header,.wave,.go,.os,.phone {display:none!important}
+  h1,.know h2 span {color:#000!important; background:none!important}
+  .fold {grid-template-rows:1fr!important; visibility:visible!important}
+  .band,.stop {print-color-adjust:exact; -webkit-print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="logo" viewBox="0 0 100 100"><path fill="currentColor" stroke="none" d="M4 4 L47 4 L47 47 L4 47 Z M53 4 L54 4 C77.196 4 96 22.804 96 46 L96 47 L53 47 Z M47 53 L47 96 L4 96 C4 72.252 23.252 53 47 53"/><path style="fill:var(--logo-accent,#3D7BFF);transition:fill .3s ease" stroke="none" d="M53 96 L53 53 L96 53 C96 76.748 76.748 96 53 96"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+</svg>
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="https://sonat-app.github.io/" aria-label="Sonat, voir le site"><svg><use href="#logo"/></svg>Sonat</a>
+    <span class="beta">Bêta test</span>
+    <button type="button" id="sfx" aria-pressed="true" aria-label="Sons de la page"><span>Sons</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4 5 9H2v6h3l6 5Z"/><path class="on" d="M15 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/><path class="off" d="m16 9 6 6m0-6-6 6"/></svg></button>
+  </div>
+</header>
+<main>
+  <section class="hero wrap">
+    <h1 id="hello">Salut à toi, padawan de Sonat</h1>
+    <p class="lead">Tu es parmi les premiers DJ à essayer l’app. Suis ces cinq étapes, puis pousse Sonat dans ses retranchements jusqu’au 30 janvier.</p>
+    <p class="phone">Sonat s’installe sur un ordinateur. Lis cette page ici si tu veux, puis rouvre le lien sur ton Mac ou ton PC.</p>
+    <div class="os" role="radiogroup" aria-label="Ton ordinateur">
+      <label><input type="radio" name="os" value="mac">Mac</label>
+      <label><input type="radio" name="os" value="pc">PC Windows</label>
+    </div>
+    <div class="wave" aria-hidden="true"></div>
+    <p class="status" role="status"></p>
+  </section>
+
+  <section class="step" style="--tone:var(--new)">
+    <h2><button class="band" type="button" aria-expanded="false" aria-controls="s1"><span class="n">1</span><span class="name">Prépare</span><span class="what">Une copie de ta musique, à l’écart de la vraie</span><span class="count"></span></button></h2>
+    <div class="fold" id="s1"><div><div class="inside">
+      <ul class="tasks">
+        <li><label><input type="checkbox" id="mac"><span><b><span class="mac">Mon Mac a macOS 12 ou plus récent</span><span class="pc">Mon PC a Windows 11</span></b><small><span class="mac">Regarde dans le menu Pomme, « À propos de ce Mac ». Note aussi si tu as une puce Apple ou un processeur Intel.</span><span class="pc">Regarde dans Paramètres, Système, puis « Informations système ». Avec Windows 10 ou une puce Snapdragon, écris-moi d’abord : Sonat n’y a jamais été essayé.</span></small></span></label></li>
+        <li><label><input type="checkbox" id="copie"><span><b>J’ai copié des morceaux dans un dossier à part</b><small>2 000 au maximum, sur le disque interne. <span class="mac">Pas sur une clé USB, un disque externe ou iCloud.</span><span class="pc">Pas sur une clé USB, un disque externe ou OneDrive. Attention, OneDrive synchronise souvent le Bureau et Documents.</span></small></span></label></li>
+        <li><label><input type="checkbox" id="sauvegarde"><span><b>Ma vraie bibliothèque est sauvegardée ailleurs</b><small>Ouvre un ou deux morceaux de la sauvegarde pour vérifier qu’elle marche.</small></span></label></li>
+        <li><label><input type="checkbox" id="neuf"><span><b><span class="mac">Je n’ai jamais installé Sonat sur ce Mac</span><span class="pc">Je n’ai jamais installé Sonat sur ce PC</span></b><small>Sonat s’est aussi appelé Boomer Mp3. Si tu as déjà l’un des deux, écris-moi avant d’installer.</small></span></label></li>
+      </ul>
+      <div class="side">
+        <h3>Pourquoi une copie ?</h3>
+        <p>Sonat peut écrire des tags, renommer et déplacer des fichiers. Sur ta vraie bibliothèque, ton logiciel DJ pourrait ne plus retrouver tes morceaux.</p>
+      </div>
+      <button class="btn go" type="button">Étape suivante <svg><use href="#arrow"/></svg></button>
+    </div></div></div>
+  </section>
+
+  <section class="step" style="--tone:var(--cyan)">
+    <h2><button class="band" type="button" aria-expanded="false" aria-controls="s2"><span class="n">2</span><span class="name">Installe</span><span class="what"><span class="mac">Sonat sur ton Mac, en deux minutes</span><span class="pc">Sonat sur ton PC, en deux minutes</span></span><span class="count"></span></button></h2>
+    <div class="fold" id="s2"><div><div class="inside">
+      <ul class="tasks">
+        <li><label><input type="checkbox" id="telecharge"><span><b><span class="mac">J’ai téléchargé la bonne version</span><span class="pc">J’ai téléchargé Sonat</span></b><small><span class="mac">Puce Apple si ton Mac a une puce M1 ou plus récente. Sinon, Intel.</span><span class="pc">Si ton navigateur dit que le fichier est rarement téléchargé, choisis de le conserver.</span></small></span></label></li>
+        <li><label><input type="checkbox" id="installe"><span><b><span class="mac">J’ai glissé Sonat dans Applications</span><span class="pc">J’ai lancé l’installation</span></b><small><span class="mac">Ouvre d’abord le fichier téléchargé.</span><span class="pc">Double-clique sur le fichier téléchargé. Si « Windows a protégé votre ordinateur » s’affiche, clique sur « Informations complémentaires », puis « Exécuter quand même ».</span></small></span></label></li>
+        <li><label><input type="checkbox" id="ouvre"><span><b>Sonat s’ouvre</b><small><span class="mac">macOS te demande de confirmer : clique sur « Ouvrir ». S’il refuse, ne force pas et écris-moi.</span><span class="pc">Il s’ouvre tout seul à la fin de l’installation. Sinon, cherche Sonat dans le menu Démarrer.</span></small></span></label></li>
+      </ul>
+      <div class="side">
+        <div class="files mac">
+          <a class="btn" href="https://github.com/Sonat-app/sonat-app.github.io/releases/download/v1.0.0-beta.1/Sonat-1.0.0-beta.1-arm64.dmg">Mac puce Apple <small>215 Mo</small></a>
+          <a class="btn" href="https://github.com/Sonat-app/sonat-app.github.io/releases/download/v1.0.0-beta.1/Sonat-1.0.0-beta.1-x64.dmg">Mac Intel <small>244 Mo</small></a>
+        </div>
+        <div class="files pc">
+          <span class="btn off">Windows 11 <small>Bientôt disponible</small></span>
+        </div>
+        <h3 class="pc">Pourquoi Windows t’avertit ?</h3>
+        <p class="pc">Cette bêta n’est pas encore signée auprès de Microsoft. Continue seulement si le fichier vient de cette page. Si Windows bloque sans te laisser le choix, ne désactive aucune protection et écris-moi.</p>
+        <h3 class="mac">Tu as un Mac Intel ?</h3>
+        <p class="mac">Cette version n’a pas encore tourné sur un vrai Mac Intel. La première ouverture peut être longue. Dis-moi si l’app est assez rapide.</p>
+      </div>
+      <button class="btn go" type="button">Étape suivante <svg><use href="#arrow"/></svg></button>
+    </div></div></div>
+  </section>
+
+  <section class="step" style="--tone:var(--rename)">
+    <h2><button class="band" type="button" aria-expanded="false" aria-controls="s3"><span class="n">3</span><span class="name">Découvre</span><span class="what">Ton premier quart d’heure, avec dix morceaux</span><span class="count"></span></button></h2>
+    <div class="fold" id="s3"><div><div class="inside">
+      <ul class="tasks">
+        <li><label><input type="checkbox" id="dossiers"><span><b>Choisis tes dossiers</b><small>Mets une dizaine de morceaux que tu connais bien dans un dossier de ta copie, puis choisis-le dans « À analyser (inbox) ».</small></span></label></li>
+        <li><label><input type="checkbox" id="analyse"><span><b>Lance l’analyse</b><small>Va dans « Nouveaux » et clique sur « Tout analyser ».</small></span></label></li>
+        <li><label><input type="checkbox" id="verdict"><span><b>Compare un verdict avec tes oreilles</b><small>Dans « Bibliothèque », regarde la qualité estimée d’un morceau, puis écoute-le. Tu es d’accord ?</small></span></label></li>
+        <li><label><input type="checkbox" id="renomme"><span><b>Renomme un morceau</b><small>Dans « Renommer », compare « Nom actuel » et « Nom proposé » avant de valider.</small></span></label></li>
+        <li><label><input type="checkbox" id="annule"><span><b>Reviens en arrière</b><small>Juste après, clique sur « Annuler ». Le morceau retrouve son ancien nom.</small></span></label></li>
+      </ul>
+      <div class="side">
+        <h3>Un verdict est une estimation</h3>
+        <p>« Non conforme » ou « Indéterminé » veut dire « à écouter ». Fie-toi à tes oreilles avant d’écarter un morceau.</p>
+        <h3>BPM et tonalité</h3>
+        <p>Quand ils manquent, Sonat peut proposer une estimation. Rien n’est écrit tant que tu ne l’as pas validée.</p>
+      </div>
+      <button class="btn go" type="button">Étape suivante <svg><use href="#arrow"/></svg></button>
+    </div></div></div>
+  </section>
+
+  <section class="step" style="--tone:var(--organize)">
+    <h2><button class="band" type="button" aria-expanded="false" aria-controls="s4"><span class="n">4</span><span class="name">Bouscule</span><span class="what">Une fonction par semaine, dans tous les sens</span><span class="count"></span></button></h2>
+    <div class="fold" id="s4"><div><div class="inside">
+      <div>
+        <p class="ask">Une fois par semaine, prends une fonction et demande-toi : <b>qu’est‑ce qui ne va pas ? Qu’est‑ce que je changerais ?</b> L’ordre n’a pas d’importance.</p>
+        <ul class="tasks">
+          <li><label><input type="checkbox" id="b-nouveaux"><span><b>Nouveaux</b><small>Mélange les formats, les vieux fichiers et les longs mixes. Tout s’analyse ? Quelque chose te manque à l’arrivée d’un morceau ?</small></span></label></li>
+          <li><label><input type="checkbox" id="b-bibliotheque"><span><b>Bibliothèque</b><small>Cherche un verdict avec lequel tu n’es pas d’accord. Retrouves-tu vite ce que tu cherches ?</small></span></label></li>
+          <li><label><input type="checkbox" id="b-remplacer"><span><b>Remplacer</b><small>Envoies-y des morceaux douteux. La liste t’aide-t-elle vraiment à en trouver de meilleurs ?</small></span></label></li>
+          <li><label><input type="checkbox" id="b-renommer"><span><b>Renommer</b><small>Donne-lui tes pires noms de fichiers. Aurais-tu écrit la même chose ?</small></span></label></li>
+          <li><label><input type="checkbox" id="b-organiser"><span><b>Organiser</b><small>Range un gros lot. Est-ce ta façon de classer, ou celle de Sonat ?</small></span></label></li>
+          <li><label><input type="checkbox" id="b-convertir"><span><b>Convertir</b><small>Essaie chaque format, puis ouvre les copies dans ton logiciel DJ. Que manque-t-il ?</small></span></label></li>
+        </ul>
+      </div>
+      <div class="side">
+        <div class="stop">
+          <h3>Un fichier manque ou semble abîmé ?</h3>
+          <p>Quitte Sonat, ne répare rien toi-même et écris-moi tout de suite à <a class="link" href="mailto:sonat.hello@gmail.com">sonat.hello@gmail.com</a>. Dis-moi l’heure, ce que tu faisais, ce qui s’est passé, et si tu es sur Mac ou sur PC.</p>
+        </div>
+        <h3 style="margin-top:30px">Note tout, même les détails</h3>
+        <p>Un bouton mal placé, un mot pas clair, une attente trop longue : raconte-le à l’étape 5, autant de fois que tu veux.</p>
+        <ul class="tasks" style="margin-top:26px"><li><label><input type="checkbox" id="stop"><span><b>Je sais quand m’arrêter</b></span></label></li></ul>
+      </div>
+      <button class="btn go" type="button">Étape suivante <svg><use href="#arrow"/></svg></button>
+    </div></div></div>
+  </section>
+
+  <section class="step" style="--tone:var(--convert)">
+    <h2><button class="band" type="button" aria-expanded="false" aria-controls="s5"><span class="n">5</span><span class="name">Raconte</span><span class="what">Tes critiques sont les plus utiles</span><span class="count"></span></button></h2>
+    <div class="fold" id="s5"><div><div class="inside">
+      <ul class="tasks">
+        <li><label><input type="checkbox" id="avis"><span><b>J’ai donné mon avis</b><small>Sept questions, toutes facultatives. Réponds autant de fois que tu veux, par exemple après chaque fonction.</small></span></label></li>
+      </ul>
+      <div class="side">
+        <a class="btn" style="margin-bottom:30px" href="https://sonat-app.github.io/#avis">Ouvrir le questionnaire <svg><use href="#arrow"/></svg></a>
+        <h3>Et fin janvier ?</h3>
+        <p>On en parle ensemble pendant 30 minutes, si tu veux bien.</p>
+      </div>
+    </div></div></div>
+  </section>
+
+  <section class="know"><div class="wrap">
+    <h2><span>Bon à savoir</span></h2>
+    <div>
+      <details><summary>Ce que Sonat ne fait pas encore</summary>
+        <p><b>Ton logiciel DJ.</b> Sonat ne modifie pas tes bibliothèques rekordbox, Serato ou Traktor. Un morceau renommé ou déplacé peut y devenir introuvable.</p>
+        <p class="pc"><b>Les clés USB.</b> Sonat ne modifie rien sur un disque FAT32 ou exFAT, le format de la plupart des clés USB.</p>
+        <p><b>Les albums.</b> « Organiser » range morceau par morceau. Un album peut donc finir dans plusieurs dossiers.</p>
+        <p><b>Le MP3.</b> « Convertir » crée des copies en WAV, AIFF ou FLAC, pas en MP3.</p></details>
+      <details><summary>Points cue et conversion</summary><p>Tes originaux et leurs points cue restent en place. Ton logiciel DJ verra le fichier converti comme un nouveau morceau. Le WAV perd la pochette, l’AIFF et le FLAC la gardent.</p></details>
+      <details><summary>Revenir en arrière</summary><p>Un rangement s’annule dans « Historique ». Un renommage s’annule dans « Renommer », juste après l’avoir fait. Tout n’est pas annulable, d’où la copie.</p></details>
+      <details><summary>Ma musique et mes données</summary><p>Sonat analyse hors ligne et n’envoie ni ta musique ni tes statistiques. Seul « Chercher sur Internet » transmet l’artiste et le titre à MusicBrainz.</p><p>Tes cases cochées restent dans ton navigateur.</p></details>
+      <details><summary>Ce que tu acceptes en testant</summary><p>C’est une version d’essai, qui peut contenir des défauts. Tu testes sur une copie, avec une sauvegarde de ta vraie bibliothèque.</p><p>Tes retours servent à améliorer Sonat. Je les note avec ton prénom, si tu me le donnes. Aucun appel n’est enregistré sans ton accord écrit. Tu peux arrêter quand tu veux et demander la suppression de tes retours.</p></details>
+      <details><summary>Désinstaller Sonat</summary><p><span class="mac">Quitte Sonat et mets l’app à la corbeille. Pour effacer aussi ses données, supprime les dossiers <code>Sonat</code> et <code>sonat-app</code> dans <code>~/Library/Application Support</code>.</span><span class="pc">Quitte Sonat et désinstalle-le dans les Paramètres de Windows. Pour effacer aussi ses données, tape <code>%APPDATA%</code> dans la barre d’adresse de l’Explorateur, puis supprime les dossiers <code>Sonat</code> et <code>sonat-app</code>.</span> Tes morceaux n’y sont pas.</p></details>
+    </div>
+  </div></section>
+</main>
+<footer><div class="wrap"><a href="mailto:sonat.hello@gmail.com">sonat.hello@gmail.com</a><a href="https://sonat-app.github.io/">Voir le site</a></div></footer>
+<script>
+'use strict';
+const $ = selector => document.querySelector(selector), all = (selector, root = document) => [...root.querySelectorAll(selector)];
+
+// Un prénom après # dans le lien personnalise l’accueil. Cette partie du lien n’est jamais envoyée au serveur.
+let first = '';
+try { first = decodeURIComponent(location.hash.slice(1)).normalize('NFC').trim(); } catch {}
+if (/^\p{L}[\p{L}’' -]{0,19}$/u.test(first)) $('#hello').textContent = 'Salut ' + first[0].toLocaleUpperCase('fr') + first.slice(1) + ', padawan de Sonat';
+
+// Mac ou PC : détecté, puis modifiable. Le choix est retenu dans ce navigateur.
+let os = /win/i.test(navigator.userAgentData?.platform || navigator.platform) ? 'pc' : 'mac';
+try { os = {mac:'mac',pc:'pc'}[localStorage.getItem('sonat-ordinateur')] || os; } catch {}
+document.documentElement.dataset.os = os;
+for (const choice of all('.os input')) {
+  choice.checked = choice.value === os;
+  choice.onchange = () => {
+    document.documentElement.dataset.os = choice.value;
+    try { localStorage.setItem('sonat-ordinateur',choice.value); } catch {}
+  };
+}
+
+const steps = all('.step'), wave = $('.wave'), key = 'sonat-bienvenue';
+let saved = [];
+try { saved = JSON.parse(localStorage.getItem(key)) || []; } catch {}
+if (!Array.isArray(saved)) saved = [];
+const boxes = steps.map(step => all('.tasks input',step));
+const PER = 18;
+const bars = steps.map((step, k) => Array.from({length:PER},(_, i) => {
+  const n = k*PER+i, bar = document.createElement('i');
+  bar.style.height = (16+84*Math.abs(Math.sin(n*.41)*Math.cos(n*.13)))+'%';
+  bar.style.setProperty('--tone',step.style.getPropertyValue('--tone'));
+  wave.append(bar);
+  return bar;
+}));
+
+function paint() {
+  let done = 0, total = 0;
+  steps.forEach((step, k) => {
+    const checked = boxes[k].filter(box => box.checked).length, full = checked === boxes[k].length;
+    done += checked; total += boxes[k].length;
+    step.classList.toggle('done',full);
+    const count = all('.count',step)[0];
+    count.textContent = full ? 'Fait' : checked + '/' + boxes[k].length;
+    count.setAttribute('aria-label', checked + ' fait sur ' + boxes[k].length);
+    const lit = Math.round(checked/boxes[k].length*PER);
+    bars[k].forEach((bar, i) => {
+      const on = i < lit;
+      if (on && !bar.classList.contains('on') && ready) { bar.classList.add('fresh'); setTimeout(() => bar.classList.remove('fresh'),180+i*24); }
+      bar.classList.toggle('on',on);
+    });
+  });
+  const status = $('.status'), left = steps.findIndex(step => !step.classList.contains('done'));
+  status.replaceChildren();
+  const strong = document.createElement('b');
+  strong.textContent = left < 0 ? 'Tout est fait.' : done ? done + ' sur ' + total + '.' : 'Rien d’urgent.';
+  status.append(strong, left < 0 ? ' Te voilà Jedi de Sonat. Merci pour ton aide !' : done ? ' Prochaine étape : ' + all('.name',steps[left])[0].textContent.toLowerCase() + '.' : ' Coche au fur et à mesure, ta progression reste ici.');
+}
+function open(k, scroll) {
+  steps.forEach((step, i) => {
+    step.classList.toggle('open', i === k);
+    all('.band',step)[0].setAttribute('aria-expanded',String(i === k));
+  });
+  if (scroll && k >= 0) {
+    // On vise la place finale de la bande, une fois l’étape précédente repliée.
+    const smooth = !matchMedia('(prefers-reduced-motion:reduce)').matches;
+    setTimeout(() => steps[k].scrollIntoView({behavior:smooth ? 'smooth' : 'auto',block:'start'}), smooth ? 460 : 0);
+  }
+}
+let ready = false;
+steps.forEach((step, k) => {
+  all('.band',step)[0].onclick = () => open(step.classList.contains('open') ? -1 : k);
+  const go = all('.go',step)[0];
+  if (go) go.onclick = () => {
+    open(k+1,true);
+    all('.band',steps[k+1])[0].focus({preventScroll:true});
+  };
+});
+function keep() {
+  try { localStorage.setItem(key,JSON.stringify(boxes.flat().filter(box => box.checked).map(box => box.id))); } catch {}
+  paint();
+}
+boxes.flat().forEach((box, i) => {
+  box.checked = saved.includes(box.id);
+  box.onchange = () => { keep(); if (box.checked) note(i); };
+});
+
+// Une note par case, de plus en plus haute. Même réglage des sons que sur le site.
+const toggle = $('#sfx');
+let on = true, ctx;
+try { on = localStorage.getItem('sonat-beta-sons') !== 'non'; } catch {}
+toggle.setAttribute('aria-pressed',String(on));
+function note(i) {
+  if (!on) return;
+  ctx ||= new AudioContext();
+  ctx.resume();
+  const at = ctx.currentTime+.01, f = 220*2**([0,2,4,7,9][i%5]/12+Math.floor(i/5));
+  for (const [ratio,volume,time] of [[1,.12,.9],[2.003,.05,.45]]) {
+    const osc = ctx.createOscillator(), gain = ctx.createGain();
+    osc.type = 'triangle'; osc.frequency.value = f*ratio;
+    gain.gain.setValueAtTime(.0001,at);
+    gain.gain.exponentialRampToValueAtTime(volume,at+.004);
+    gain.gain.exponentialRampToValueAtTime(.0001,at+time);
+    osc.connect(gain).connect(ctx.destination);
+    osc.start(at); osc.stop(at+time+.02);
+  }
+}
+toggle.onclick = () => {
+  on = !on;
+  toggle.setAttribute('aria-pressed',String(on));
+  try { localStorage.setItem('sonat-beta-sons',on ? 'oui' : 'non'); } catch {}
+  note(5);
+};
+paint();
+ready = true;
+const next = steps.findIndex(step => !step.classList.contains('done'));
+open(next);
+</script>
+</body>
+</html>
